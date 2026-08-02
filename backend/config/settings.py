@@ -102,6 +102,8 @@ MEDIA_ROOT = Path(os.environ.get('MEDIA_ROOT', BASE_DIR / 'media'))
 
 DEFAULT_AUTO_FIELD = 'django.db.models.BigAutoField'
 
+AUTH_USER_MODEL = 'accounts.User'
+
 
 # CORS — на время разработки фронтенд крутится отдельно (Vite dev server)
 CORS_ALLOWED_ORIGINS = [
