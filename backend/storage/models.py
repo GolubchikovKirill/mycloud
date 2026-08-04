@@ -5,7 +5,7 @@ from django.db import models
 
 
 def user_upload_path(instance, filename):
-    return f'{instance.owner.storage_dir}/{filename}'
+    return f'{instance.owner.storage_path}/{filename}'
 
 
 class StoredFile(models.Model):

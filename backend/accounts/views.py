@@ -1,12 +1,19 @@
 from django.contrib.auth import authenticate, login, logout
+from django.db.models import Count, Sum
 from django.utils.decorators import method_decorator
 from django.views.decorators.csrf import ensure_csrf_cookie
-from rest_framework import generics, permissions, status
+from rest_framework import generics, permissions, status, viewsets
 from rest_framework.response import Response
 from rest_framework.views import APIView
 
 from .models import User
-from .serializers import LoginSerializer, RegisterSerializer, UserSerializer
+from .serializers import (
+    AdminUserSerializer,
+    AdminUserUpdateSerializer,
+    LoginSerializer,
+    RegisterSerializer,
+    UserSerializer,
+)
 
 
 @method_decorator(ensure_csrf_cookie, name='get')
@@ -50,7 +57,17 @@ class MeView(APIView):
         return Response(UserSerializer(request.user).data)
 
 
-class UserListView(generics.ListAPIView):
+class AdminUserViewSet(viewsets.ModelViewSet):
     permission_classes = [permissions.IsAdminUser]
-    serializer_class = UserSerializer
-    queryset = User.objects.all().order_by('username')
+    http_method_names = ['get', 'patch', 'delete']
+
+    def get_queryset(self):
+        return User.objects.all().annotate(
+            file_count=Count('files', distinct=True),
+            files_size=Sum('files__size', default=0),
+        ).order_by('username')
+
+    def get_serializer_class(self):
+        if self.action == 'partial_update':
+            return AdminUserUpdateSerializer
+        return AdminUserSerializer

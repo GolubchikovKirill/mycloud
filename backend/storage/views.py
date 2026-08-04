@@ -13,8 +13,9 @@ from .serializers import StoredFileSerializer, StoredFileUpdateSerializer
 class StoredFileViewSet(viewsets.ModelViewSet):
     def get_queryset(self):
         user = self.request.user
-        if user.is_staff:
-            return StoredFile.objects.all()
+        owner_id = self.request.query_params.get('owner')
+        if user.is_staff and owner_id:
+            return StoredFile.objects.filter(owner_id=owner_id)
         return StoredFile.objects.filter(owner=user)
 
     def get_serializer_class(self):
