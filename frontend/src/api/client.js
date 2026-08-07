@@ -5,20 +5,20 @@ function getCookie(name) {
   return match ? match[2] : null;
 }
 
-async function request(path, options = {}) {
+async function request(path, { method = 'GET', body, isFormData = false } = {}) {
+  const headers = { 'X-CSRFToken': getCookie('csrftoken') };
+  if (!isFormData) headers['Content-Type'] = 'application/json';
+
   const response = await fetch(`${API_BASE_URL}${path}`, {
+    method,
     credentials: 'include',
-    headers: {
-      'Content-Type': 'application/json',
-      'X-CSRFToken': getCookie('csrftoken'),
-      ...options.headers,
-    },
-    ...options,
+    headers,
+    body: isFormData ? body : body !== undefined ? JSON.stringify(body) : undefined,
   });
 
   if (!response.ok) {
     const error = await response.json().catch(() => ({ detail: response.statusText }));
-    throw new Error(error.detail || 'Request failed');
+    throw error;
   }
 
   if (response.status === 204) return null;
@@ -27,6 +27,8 @@ async function request(path, options = {}) {
 
 export const api = {
   get: (path) => request(path),
-  post: (path, body) => request(path, { method: 'POST', body: JSON.stringify(body) }),
+  post: (path, body) => request(path, { method: 'POST', body }),
+  postForm: (path, formData) => request(path, { method: 'POST', body: formData, isFormData: true }),
+  patch: (path, body) => request(path, { method: 'PATCH', body }),
   delete: (path) => request(path, { method: 'DELETE' }),
 };

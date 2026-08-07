@@ -5,4 +5,82 @@
 body {
   margin: 0;
   font-family: Arial, sans-serif;
+  color: #222;
+}
+
+main {
+  max-width: 960px;
+  margin: 0 auto;
+  padding: 1.5rem;
+}
+
+.navbar {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 0.75rem 1.5rem;
+  background: #1f2933;
+  color: #fff;
+}
+
+.navbar a {
+  color: #fff;
+}
+
+.navbar .brand {
+  font-weight: bold;
+  text-decoration: none;
+}
+
+.navbar button {
+  background: none;
+  border: none;
+  color: #fff;
+  text-decoration: underline;
+  cursor: pointer;
+  font: inherit;
+}
+
+.field {
+  margin-bottom: 0.75rem;
+}
+
+.field label {
+  display: block;
+  font-size: 0.9rem;
+}
+
+.field input {
+  display: block;
+  width: 100%;
+  max-width: 320px;
+  padding: 0.4rem;
+  margin-top: 0.2rem;
+}
+
+.error {
+  color: #c0392b;
+}
+
+.upload-form {
+  display: flex;
+  gap: 0.5rem;
+  align-items: center;
+  margin-bottom: 1rem;
+}
+
+table {
+  border-collapse: collapse;
+  width: 100%;
+}
+
+th, td {
+  border: 1px solid #ddd;
+  padding: 0.4rem 0.6rem;
+  text-align: left;
+  font-size: 0.9rem;
+}
+
+th {
+  background: #f4f4f4;
 }

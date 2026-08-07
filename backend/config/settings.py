@@ -111,6 +111,10 @@ CORS_ALLOWED_ORIGINS = [
 ]
 CORS_ALLOW_CREDENTIALS = True
 
+# Django проверяет заголовок Origin у небезопасных запросов (POST/PATCH/DELETE) отдельно от CORS —
+# без этого списка браузер (в отличие от curl) получает "CSRF Failed: Origin checking failed"
+CSRF_TRUSTED_ORIGINS = CORS_ALLOWED_ORIGINS
+
 
 REST_FRAMEWORK = {
     'DEFAULT_AUTHENTICATION_CLASSES': [
