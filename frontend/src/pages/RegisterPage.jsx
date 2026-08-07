@@ -49,7 +49,7 @@ function RegisterPage() {
   };
 
   return (
-    <div>
+    <div className="auth-card">
       <h1>Регистрация</h1>
       <form onSubmit={handleSubmit} noValidate>
         <div className="field">
@@ -80,9 +80,9 @@ function RegisterPage() {
           {errors.password && <p className="error">{errors.password}</p>}
         </div>
         {errors.detail && <p className="error">{errors.detail}</p>}
-        <button type="submit">Зарегистрироваться</button>
+        <button type="submit" className="btn btn-primary">Зарегистрироваться</button>
       </form>
-      <p>
+      <p style={{ fontSize: '0.88rem', color: 'var(--muted)' }}>
         Уже есть аккаунт? <Link to="/login">Войти</Link>
       </p>
     </div>

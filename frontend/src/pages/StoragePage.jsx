@@ -13,6 +13,24 @@ function formatDate(value) {
   return value ? new Date(value).toLocaleString('ru-RU') : '—';
 }
 
+function extensionOf(name) {
+  const dot = name.lastIndexOf('.');
+  return dot > 0 ? name.slice(dot + 1, dot + 5).toUpperCase() : '·';
+}
+
+function EmptyState() {
+  return (
+    <div className="empty-state">
+      <svg width="40" height="40" viewBox="0 0 40 40" fill="none">
+        <rect x="6" y="10" width="28" height="22" rx="3" stroke="currentColor" strokeWidth="2" />
+        <path d="M6 16H34" stroke="currentColor" strokeWidth="2" />
+        <circle cx="12" cy="13" r="1.2" fill="currentColor" />
+      </svg>
+      <p>Пока ничего не загружено.</p>
+    </div>
+  );
+}
+
 function StoragePage() {
   const dispatch = useDispatch();
   const { items, status } = useSelector((state) => state.files);
@@ -67,73 +85,69 @@ function StoragePage() {
 
   return (
     <div>
-      <h1>{isOwnStorage ? 'Моё хранилище' : `Хранилище пользователя #${ownerId}`}</h1>
+      <div className="page-header">
+        <h1>{isOwnStorage ? 'Моё хранилище' : `Хранилище пользователя #${ownerId}`}</h1>
+        {status === 'ready' && <span className="badge">{items.length} файл(ов)</span>}
+      </div>
 
       {isOwnStorage && (
         <form onSubmit={handleUpload} className="upload-form">
           <input type="file" onChange={(e) => setFile(e.target.files[0])} required />
           <input
             type="text"
-            placeholder="Комментарий"
+            placeholder="Комментарий (необязательно)"
             value={comment}
             onChange={(e) => setComment(e.target.value)}
           />
-          <button type="submit">Загрузить</button>
+          <button type="submit" className="btn btn-primary">Загрузить</button>
         </form>
       )}
       {uploadError && <p className="error">{uploadError}</p>}
 
       {status === 'loading' && <p>Загрузка…</p>}
-      {status === 'ready' && items.length === 0 && <p>Файлов нет.</p>}
+      {status === 'ready' && items.length === 0 && <EmptyState />}
 
       {items.length > 0 && (
-        <table>
-          <thead>
-            <tr>
-              <th>Имя</th>
-              <th>Комментарий</th>
-              <th>Размер</th>
-              <th>Загружен</th>
-              <th>Последнее скачивание</th>
-              <th>Действия</th>
-            </tr>
-          </thead>
-          <tbody>
-            {items.map((f) =>
-              editingId === f.id ? (
-                <tr key={f.id}>
-                  <td><input value={editName} onChange={(e) => setEditName(e.target.value)} /></td>
-                  <td><input value={editComment} onChange={(e) => setEditComment(e.target.value)} /></td>
-                  <td>{formatSize(f.size)}</td>
-                  <td>{formatDate(f.uploaded_at)}</td>
-                  <td>{formatDate(f.last_downloaded_at)}</td>
-                  <td>
-                    <button type="button" onClick={() => saveEdit(f.id)}>Сохранить</button>
-                    {' '}
-                    <button type="button" onClick={() => setEditingId(null)}>Отмена</button>
-                  </td>
-                </tr>
+        <div className="file-list">
+          {items.map((f) => (
+            <div className="file-row" key={f.id}>
+              <span className="file-icon">{extensionOf(f.original_name)}</span>
+
+              {editingId === f.id ? (
+                <div className="file-main file-comment-edit">
+                  <input value={editName} onChange={(e) => setEditName(e.target.value)} placeholder="Имя файла" />
+                  <input value={editComment} onChange={(e) => setEditComment(e.target.value)} placeholder="Комментарий" />
+                </div>
               ) : (
-                <tr key={f.id}>
-                  <td>{f.original_name}</td>
-                  <td>{f.comment || '—'}</td>
-                  <td>{formatSize(f.size)}</td>
-                  <td>{formatDate(f.uploaded_at)}</td>
-                  <td>{formatDate(f.last_downloaded_at)}</td>
-                  <td>
-                    <a href={f.download_url}>Скачать</a>
-                    {' '}
-                    <button type="button" onClick={() => startEdit(f)}>Переименовать</button>
-                    {' '}
-                    <button type="button" onClick={() => copyShareLink(f.share_url)}>Скопировать ссылку</button>
-                    {' '}
-                    <button type="button" onClick={() => handleDelete(f.id)}>Удалить</button>
-                  </td>
-                </tr>
-              )
-            )}
-          </tbody>
-        </table>
+                <div className="file-main">
+                  <div className="file-name">{f.original_name}</div>
+                  <div className="file-meta">
+                    <span>{f.comment || 'без комментария'}</span>
+                    <span>{formatSize(f.size)}</span>
+                    <span>загружен {formatDate(f.uploaded_at)}</span>
+                    <span>скачан {formatDate(f.last_downloaded_at)}</span>
+                  </div>
+                </div>
+              )}
+
+              <div className="file-actions">
+                {editingId === f.id ? (
+                  <>
+                    <button type="button" className="btn btn-primary btn-sm" onClick={() => saveEdit(f.id)}>Сохранить</button>
+                    <button type="button" className="btn btn-sm" onClick={() => setEditingId(null)}>Отмена</button>
+                  </>
+                ) : (
+                  <>
+                    <a href={f.download_url} className="btn btn-sm">Скачать</a>
+                    <button type="button" className="btn btn-sm" onClick={() => startEdit(f)}>Переименовать</button>
+                    <button type="button" className="btn btn-sm" onClick={() => copyShareLink(f.share_url)}>Ссылка</button>
+                    <button type="button" className="btn btn-sm btn-danger" onClick={() => handleDelete(f.id)}>Удалить</button>
+                  </>
+                )}
+              </div>
+            </div>
+          ))}
+        </div>
       )}
     </div>
   );

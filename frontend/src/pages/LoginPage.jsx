@@ -23,7 +23,7 @@ function LoginPage() {
   };
 
   return (
-    <div>
+    <div className="auth-card">
       <h1>Вход</h1>
       <form onSubmit={handleSubmit}>
         <div className="field">
@@ -39,7 +39,7 @@ function LoginPage() {
           </label>
         </div>
         {error && <p className="error">{error}</p>}
-        <button type="submit">Войти</button>
+        <button type="submit" className="btn btn-primary">Войти</button>
       </form>
     </div>
   );
