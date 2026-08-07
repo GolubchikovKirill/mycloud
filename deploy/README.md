@@ -13,11 +13,14 @@
 
 ## Первый деплой
 
+Фронтенд собирается локально (`cd frontend && npm ci && npm run build`) и заливается на
+сервер как есть — ставить Node.js на прод-сервер ради сборки статики не нужно.
+
 ```bash
 git clone <repo> mycloud && cd mycloud
 
-# фронтенд собирается локально/на сервере обычным npm-тулчейном, не в Docker
-cd frontend && npm ci && npm run build && cd ..
+# frontend/dist — залить с локальной машины, например:
+# rsync -avz frontend/dist/ user@server:mycloud/frontend/dist/
 
 cp .env.prod.example .env.prod
 # заполнить .env.prod реальными значениями: SECRET_KEY, DB_PASSWORD, DJANGO_ADMIN_PASSWORD
@@ -43,7 +46,7 @@ docker compose --env-file .env.prod -f docker-compose.prod.yml restart nginx
 
 ```bash
 git pull
-cd frontend && npm ci && npm run build && cd ..
+# frontend/dist — пересобрать локально и снова залить (см. выше)
 docker compose --env-file .env.prod -f docker-compose.prod.yml up -d --build backend
 docker compose --env-file .env.prod -f docker-compose.prod.yml restart nginx
 ```

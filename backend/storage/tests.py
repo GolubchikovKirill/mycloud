@@ -88,3 +88,14 @@ class StoredFileTests(APITestCase):
         response = self.client.delete(f'/api/storage/files/{stored_file.pk}/')
         self.assertEqual(response.status_code, status.HTTP_204_NO_CONTENT)
         self.assertFalse(storage.exists(file_name))
+
+    def test_deleting_owner_removes_physical_file(self):
+        # Удаление пользователя каскадно удаляет StoredFile напрямую через ORM, минуя view —
+        # физический файл должен чиститься сигналом, а не только явным perform_destroy.
+        response = self.upload(self.owner)
+        stored_file = StoredFile.objects.get(pk=response.data['id'])
+        storage = stored_file.file.storage
+        file_name = stored_file.file.name
+        self.assertTrue(storage.exists(file_name))
+        self.owner.delete()
+        self.assertFalse(storage.exists(file_name))

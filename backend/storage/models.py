@@ -2,6 +2,8 @@ import uuid
 
 from django.conf import settings
 from django.db import models
+from django.db.models.signals import post_delete
+from django.dispatch import receiver
 
 
 def user_upload_path(instance, filename):
@@ -30,3 +32,10 @@ class StoredFile(models.Model):
         if not self.size:
             self.size = self.file.size
         super().save(*args, **kwargs)
+
+
+@receiver(post_delete, sender=StoredFile)
+def delete_physical_file(sender, instance, **kwargs):
+    # Ловит и прямое удаление файла, и каскадное (при удалении пользователя) —
+    # без этого физический файл остаётся сиротой на диске.
+    instance.file.delete(save=False)

@@ -26,10 +26,6 @@ class StoredFileViewSet(viewsets.ModelViewSet):
     def perform_create(self, serializer):
         serializer.save(owner=self.request.user)
 
-    def perform_destroy(self, instance):
-        instance.file.delete(save=False)
-        instance.delete()
-
     @action(detail=True, methods=['get'])
     def download(self, request, pk=None):
         stored_file = self.get_object()
