@@ -1,3 +1,5 @@
 /docs
 /.idea
 /.claude
+.env.prod
+/deploy/nginx/active.conf

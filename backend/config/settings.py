@@ -115,6 +115,13 @@ CORS_ALLOW_CREDENTIALS = True
 # без этого списка браузер (в отличие от curl) получает "CSRF Failed: Origin checking failed"
 CSRF_TRUSTED_ORIGINS = CORS_ALLOWED_ORIGINS
 
+# Прод: за nginx TLS терминируется на прокси, до Django соединение всегда plain HTTP —
+# без этого заголовка Django считает запрос небезопасным и не поставит secure-куки
+if not DEBUG:
+    SECURE_PROXY_SSL_HEADER = ('HTTP_X_FORWARDED_PROTO', 'https')
+    SESSION_COOKIE_SECURE = True
+    CSRF_COOKIE_SECURE = True
+
 
 REST_FRAMEWORK = {
     'DEFAULT_AUTHENTICATION_CLASSES': [
