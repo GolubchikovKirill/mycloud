@@ -61,6 +61,9 @@ const filesSlice = createSlice({
       })
       .addCase(fetchFiles.rejected, (state) => {
         state.status = 'error';
+      })
+      .addCase(uploadFile.rejected, (state) => {
+        state.status = 'error';
       });
   },
 });

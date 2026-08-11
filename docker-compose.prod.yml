@@ -32,14 +32,15 @@ services:
              uv run gunicorn config.wsgi:application --bind 0.0.0.0:8000 --workers 3"
 
   nginx:
-    image: nginx:alpine
+    build:
+      context: .
+      dockerfile: deploy/nginx/Dockerfile
     restart: unless-stopped
     ports:
       - "80:80"
       - "443:443"
     volumes:
       - ./deploy/nginx/active.conf:/etc/nginx/conf.d/app.conf:ro
-      - ./frontend/dist:/var/www/frontend:ro
       - static_data:/var/www/static:ro
       - media_data:/var/www/media:ro
       - certbot_www:/var/www/certbot

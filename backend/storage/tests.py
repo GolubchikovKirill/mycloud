@@ -3,11 +3,12 @@ import tempfile
 
 from django.core.files.uploadedfile import SimpleUploadedFile
 from django.test import override_settings
-from rest_framework import status
+from rest_framework import serializers, status
 from rest_framework.test import APITestCase
 
 from accounts.models import User
 from .models import StoredFile
+from .serializers import MAX_UPLOAD_SIZE, StoredFileSerializer
 
 MEDIA_ROOT = tempfile.mkdtemp()
 
@@ -99,3 +100,37 @@ class StoredFileTests(APITestCase):
         self.assertTrue(storage.exists(file_name))
         self.owner.delete()
         self.assertFalse(storage.exists(file_name))
+
+    def test_duplicate_original_names_do_not_collide_on_disk(self):
+        first = self.upload(self.owner, content=b'first version')
+        second = self.upload(self.owner, content=b'second version')
+        first_file = StoredFile.objects.get(pk=first.data['id'])
+        second_file = StoredFile.objects.get(pk=second.data['id'])
+        self.assertEqual(first_file.original_name, second_file.original_name)
+        self.assertNotEqual(first_file.file.name, second_file.file.name)
+        self.assertEqual(first_file.file.read(), b'first version')
+        self.assertEqual(second_file.file.read(), b'second version')
+
+    def test_serializer_rejects_oversized_file(self):
+        # Через реальный HTTP-запрос Django пересчитывает size по факту переданных байт,
+        # поэтому лимит проверяем напрямую на сериализаторе, не гоняя гигабайты по сети в тесте.
+        big_file = SimpleUploadedFile('big.bin', b'x')
+        big_file.size = MAX_UPLOAD_SIZE + 1
+        with self.assertRaises(serializers.ValidationError):
+            StoredFileSerializer().validate_file(big_file)
+
+    def test_download_404_when_physical_file_missing(self):
+        response = self.upload(self.owner)
+        stored_file = StoredFile.objects.get(pk=response.data['id'])
+        stored_file.file.storage.delete(stored_file.file.name)
+        response = self.client.get(f'/api/storage/files/{stored_file.pk}/download/')
+        self.assertEqual(response.status_code, status.HTTP_404_NOT_FOUND)
+
+    def test_share_link_404_when_physical_file_missing(self):
+        response = self.upload(self.owner)
+        stored_file = StoredFile.objects.get(pk=response.data['id'])
+        share_token = response.data['share_url'].rstrip('/').rsplit('/', 1)[1]
+        stored_file.file.storage.delete(stored_file.file.name)
+        self.client.force_authenticate(None)
+        response = self.client.get(f'/api/storage/share/{share_token}/')
+        self.assertEqual(response.status_code, status.HTTP_404_NOT_FOUND)

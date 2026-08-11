@@ -7,7 +7,11 @@ from django.dispatch import receiver
 
 
 def user_upload_path(instance, filename):
-    return f'{instance.owner.storage_path}/{filename}'
+    # Физическое имя на диске не совпадает с оригинальным — иначе повторная загрузка файла
+    # с тем же именем перезаписала бы предыдущий. Оригинал остаётся в поле original_name.
+    ext = filename.rsplit('.', 1)[-1] if '.' in filename else ''
+    disk_name = f'{uuid.uuid4()}.{ext}' if ext else str(uuid.uuid4())
+    return f'{instance.owner.storage_path}/{disk_name}'
 
 
 class StoredFile(models.Model):

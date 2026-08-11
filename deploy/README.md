@@ -1,9 +1,10 @@
 # Развёртывание на сервере (Docker Compose)
 
 Стек: PostgreSQL + Django (gunicorn) + nginx, все процессы поднимаются через
-`docker-compose.prod.yml` в корне репозитория. nginx отдаёт собранный фронтенд и
-статику/медиа Django напрямую, а `/api/` и `/admin/` проксирует в backend — для браузера
-это один сервер на одном домене.
+`docker-compose.prod.yml` в корне репозитория. Фронтенд собирается прямо внутри Docker-образа
+nginx (многостадийный `deploy/nginx/Dockerfile`) — отдельно собирать его на хосте не нужно.
+nginx отдаёт собранный фронтенд и статику/медиа Django напрямую, а `/api/` и `/admin/`
+проксирует в backend — для браузера это один сервер на одном домене.
 
 ## Требования на сервере
 
@@ -13,20 +14,14 @@
 
 ## Первый деплой
 
-Фронтенд собирается локально (`cd frontend && npm ci && npm run build`) и заливается на
-сервер как есть — ставить Node.js на прод-сервер ради сборки статики не нужно.
-
 ```bash
 git clone <repo> mycloud && cd mycloud
-
-# frontend/dist — залить с локальной машины, например:
-# rsync -avz frontend/dist/ user@server:mycloud/frontend/dist/
 
 cp .env.prod.example .env.prod
 # заполнить .env.prod реальными значениями: SECRET_KEY, DB_PASSWORD, DJANGO_ADMIN_PASSWORD
 
 cp deploy/nginx/bootstrap.conf deploy/nginx/active.conf
-docker compose --env-file .env.prod -f docker-compose.prod.yml up -d db backend nginx
+docker compose --env-file .env.prod -f docker-compose.prod.yml up -d --build db backend nginx
 
 # получить сертификат (email — свой, для уведомлений об истечении)
 docker compose --env-file .env.prod -f docker-compose.prod.yml run --rm certbot certonly \
@@ -46,10 +41,11 @@ docker compose --env-file .env.prod -f docker-compose.prod.yml restart nginx
 
 ```bash
 git pull
-# frontend/dist — пересобрать локально и снова залить (см. выше)
-docker compose --env-file .env.prod -f docker-compose.prod.yml up -d --build backend
-docker compose --env-file .env.prod -f docker-compose.prod.yml restart nginx
+docker compose --env-file .env.prod -f docker-compose.prod.yml up -d --build backend nginx
 ```
+
+Пересборка `nginx` заново прогоняет `npm run build` внутри образа — руками ничего собирать
+и заливать не нужно.
 
 ## Продление сертификата
 
